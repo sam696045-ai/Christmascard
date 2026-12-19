@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Animated Christmas Card</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg1:#0b3d2e;--bg2:#06241b;--card:#8b1a2b;--gold:#ffd66b;--ink:#fff7e6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,var(--bg1),var(--bg2));color:var(--ink);font-family:Georgia,'Times New Roman',serif;display:flex;flex-direction:column;align-items:center;gap:18px;padding:18px 14px 40px;overflow-x:hidden}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:0}
+.form,.scene{position:relative;z-index:1;width:100%;max-width:420px}
+.form{display:grid;gap:8px}
+input{width:100%;padding:12px;border-radius:10px;border:2px solid var(--gold);background:#fff7e6;color:#2a0a10;font:16px Georgia,serif}
+.btns{display:flex;gap:8px}
+button{flex:1;padding:12px;border:0;border-radius:10px;background:var(--gold);color:#3a0d14;font:bold 16px Georgia,serif;cursor:pointer}
+.scene{perspective:1000px}
+.card{position:relative;height:400px;transform-style:preserve-3d}
+.cover,.inside{position:absolute;inset:0;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.5);backface-visibility:hidden}
+.cover{background:linear-gradient(160deg,#a21d33,var(--card));border:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transform-origin:left;transition:transform 1.4s cubic-bezier(.5,0,.2,1);z-index:2;text-align:center;cursor:pointer}
+.card.open .cover{transform:rotateY(-160deg)}
+.inside{background:linear-gradient(170deg,#0f2a52,#21467d);color:#fff;border:3px solid var(--gold);overflow:hidden;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
+.lights{position:absolute;top:-6px;left:0;right:0;display:flex;justify-content:space-around}
+.lights i{width:12px;height:12px;border-radius:50%;animation:tw 1.2s infinite alternate}
+.lights i:nth-child(3n){background:#ff5a5a}.lights i:nth-child(3n+1){background:#ffd66b;animation-delay:.4s}.lights i:nth-child(3n+2){background:#5adf8f;animation-delay:.8s}
+@keyframes tw{from{opacity:.3;transform:scale(.8)}to{opacity:1;transform:scale(1.2);box-shadow:0 0 10px currentColor}}
+.merry{font-size:22px;color:var(--gold)}
+.name{font-size:44px;font-weight:bold;word-break:break-word;color:var(--gold)}
+.msg{font-size:19px;font-style:italic;line-height:1.4}
+.santa{font-size:70px;display:inline-block;animation:wave 1.6s ease-in-out infinite;transform-origin:70% 90%}
+@keyframes wave{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg) translateY(-6px)}}
+.hint{font-size:14px;opacity:.85}
+.cover{overflow:hidden;padding-bottom:110px}
+.cover .santa{font-size:54px}
+.cover .name{text-shadow:0 2px 8px rgba(0,0,0,.75);position:relative;z-index:3}
+.deco{position:absolute;inset:0;z-index:-1;pointer-events:none}
+#stars b{position:absolute;color:#fff3b0;animation:tw 1.5s infinite alternate}
+.mt{position:absolute;left:0;bottom:0;width:100%;height:38%}
+.tr{position:absolute;right:14px;bottom:40px;width:74px}
+.fl{position:absolute;bottom:10px;font-size:26px}
+.nw{position:relative;display:inline-block;padding:30px 38px}
+.pr{will-change:clip-path}
+.flyw{position:absolute;left:50%;top:50%;width:0;height:0}
+.fly{position:absolute;left:0;top:0;display:flex;align-items:flex-end;gap:4px;white-space:nowrap;font-size:34px;animation:pass 7s linear infinite}
+@keyframes pass{from{transform:translate(-430px,-50%)}to{transform:translate(340px,-50%)}}
+.fx{display:inline-block;transform:scaleX(-1)}
+.sl{position:relative}
+.sl b{position:absolute;left:50%;top:-20px;font-size:30px;font-weight:normal;transform:translateX(-50%)}
+.cat{position:relative;font-size:30px;text-align:center;margin-right:14px}
+.cat em{position:absolute;left:0;right:0;bottom:-16px;font:italic 11px Georgia,serif;color:#fff}
+.cat i{position:absolute;top:-6px;left:62%;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:15px solid #e02f45}
+.ice{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.ice i{position:absolute;top:-24px;background:rgba(255,255,255,.88);border-radius:3px;box-shadow:0 0 8px #bfe6ff;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(440px) rotate(300deg)}}
+.tree{font-size:34px;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="form">
+  <input id="n" placeholder="Name (e.g. Emma)" maxlength="24" value="Emma">
+  <input id="m" placeholder="Message" maxlength="70" value="Have a magical Christmas!">
+  <div class="btns"><button id="go">Make card</button><button id="op">Open / close</button></div>
+</div>
+<div class="scene">
+  <div class="card" id="card">
+    <div class="cover" id="cover">
+      <div class="deco">
+        <div id="stars"></div>
+        <svg class="mt" viewBox="0 0 400 140" preserveAspectRatio="none"><path d="M0 140L0 70L60 18L110 62L170 6L240 70L300 28L360 66L400 40L400 140Z" fill="#ffffff"/><path d="M0 140L0 100L80 56L150 100L220 60L300 104L400 70L400 140Z" fill="#dcebf8"/></svg>
+        <svg class="tr" viewBox="0 0 80 110"><rect x="34" y="94" width="12" height="14" fill="#6b3f1d"/><polygon points="40,22 14,52 66,52" fill="#1f9d55"/><polygon points="40,40 8,74 72,74" fill="#27b865"/><polygon points="40,58 2,96 78,96" fill="#2fca72"/><polygon points="40,4 44,15 56,15 46,22 50,33 40,26 30,33 34,22 24,15 36,15" fill="#ffd66b"/><circle cx="30" cy="46" r="3" fill="#ff5a5a"/><circle cx="50" cy="66" r="3" fill="#ffd66b"/><circle cx="22" cy="84" r="3" fill="#ff5a5a"/><circle cx="58" cy="86" r="3" fill="#ffd66b"/></svg>
+        <span class="fl" style="left:10px">🌸</span><span class="fl" style="left:46px">🌿</span><span class="fl" style="left:76px">🌼</span><span class="fl" style="left:112px">🍃</span><span class="fl" style="left:140px">🌷</span><span class="fl" style="left:176px">🌿</span><span class="fl" style="left:206px">🌺</span>
+      </div>
+      <div class="lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="santa">🎅</div>
+      <div class="merry">Merry Christmas,</div>
+      <div class="name" id="n1">Emma</div>
+      <div class="hint">Tap to open</div>
+    </div>
+    <div class="inside">
+      <div class="ice" id="ice"></div>
+      <div class="tree">🎄</div>
+      <div class="nw"><div class="name pr" id="n2">Emma</div><div class="flyw"><div class="fly"><span class="cat"><span class="fx">🐈‍⬛</span><i></i><em>Gizmo</em></span><span class="sl"><span class="fx">🛷</span><b>🎅</b></span><span class="fx">🦌</span><span class="fx">🦌</span></div></div></div>
+      <div class="msg" id="m1">Have a magical Christmas!</div>
+      <div class="hint">With love ❤️</div>
+    </div>
+  </div>
+</div>
+<script>
+var card=document.getElementById('card');
+function toggle(){card.classList.toggle('open')}
+document.getElementById('cover').onclick=toggle;
+document.getElementById('op').onclick=toggle;
+document.getElementById('go').onclick=function(){
+  var n=document.getElementById('n').value.trim()||'Friend';
+  var m=document.getElementById('m').value.trim()||'Merry Christmas!';
+  document.getElementById('n1').textContent=n;
+  document.getElementById('n2').textContent=n;
+  document.getElementById('m1').textContent=m;
+  card.classList.remove('open');
+  setTimeout(toggle,500);
+};
+setTimeout(toggle,1200);
+var st=document.getElementById('stars');
+for(var i=0;i<22;i++){var s=document.createElement('b');s.textContent='★';var tp=Math.random()<.4;s.style.left=(tp?Math.random()*94:(Math.random()<.5?Math.random()*9:90+Math.random()*6))+'%';s.style.top=(tp?Math.random()*7:Math.random()*55)+'%';s.style.fontSize=(7+Math.random()*10)+'px';s.style.animationDelay=Math.random()*2+'s';st.appendChild(s)}
+var ic=document.getElementById('ice');
+for(var j=0;j<30;j++){var q=document.createElement('i'),z=8+Math.random()*10;q.style.left=Math.random()*96+'%';q.style.width=q.style.height=z+'px';q.style.animationDuration=(2+Math.random()*3)+'s';q.style.animationDelay=(-Math.random()*5)+'s';ic.appendChild(q)}
+var fl=document.querySelector('.fly'),nm=document.getElementById('n2');
+(function pr(){var a=fl.getBoundingClientRect(),b=nm.getBoundingClientRect();var p=b.width?Math.min(1,Math.max(0,(a.left+30-b.left)/b.width)):1;nm.style.clipPath='inset(0 '+((1-p)*100)+'% 0 0)';requestAnimationFrame(pr)})();
+var c=document.getElementById('snow'),x=c.getContext('2d'),f=[];
+function size(){c.width=innerWidth;c.height=innerHeight}
+size();addEventListener('resize',size);
+for(var i=0;i<90;i++)f.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*3+1,s:Math.random()*1+.4,d:Math.random()*2});
+(function draw(){
+  x.clearRect(0,0,c.width,c.height);x.fillStyle='rgba(255,255,255,.85)';
+  f.forEach(function(p){
+    p.y+=p.s;p.x+=Math.sin((p.y/40)+p.d)*.5;
+    if(p.y>c.height){p.y=-5;p.x=Math.random()*c.width}
+    x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fill();
+  });
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
